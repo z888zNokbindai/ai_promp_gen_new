@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Prompt Generator v5 - Agent Mode</title>
+  <meta name="description" content="Static AI Prompt Generator with Thai, English, bilingual prompt generation and template manager." />
+  <meta name="theme-color" content="#2563eb" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="hero">
+      <div>
+        <p class="eyebrow">Prompt Studio · Static App</p>
+        <h1>AI Prompt Generator</h1>
+        <p class="subtitle">
+          Prompt workspace สำหรับสร้าง Prompt, Prompt Library สำเร็จรูป และ Agent Prompt Mode ใช้ได้ทั้งคอมและมือถือ
+        </p>
+      </div>
+
+      <div class="hero-actions">
+        <button class="btn soft" id="btnTheme">Dark Mode</button>
+        <button class="btn soft" id="btnExportData">Export Data</button>
+        <label class="btn soft file-btn">
+          Import Data
+          <input type="file" id="importFile" accept=".json,application/json" hidden />
+        </label>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="panel input-panel glass-panel">
+        <div class="panel-head">
+          <div>
+            <h2>Prompt Builder</h2>
+            <p>กรอกข้อมูล หรือเลือก Preset แล้ว Generate</p>
+          </div>
+          <div class="score-pill">
+            <span id="scoreText">0</span>
+            <small>/100</small>
+          </div>
+        </div>
+
+        <div class="preset-bar" id="presetBar"></div>
+
+        <div class="grid two">
+          <div class="field">
+            <label for="aiRole">บทบาท AI / AI Role</label>
+            <input id="aiRole" placeholder="เช่น Senior Full-stack Developer" />
+          </div>
+
+          <div class="field">
+            <label for="taskType">ประเภทงาน / Task Type</label>
+            <select id="taskType">
+              <option value="create">สร้าง / Create</option>
+              <option value="improve">ปรับปรุง / Improve</option>
+              <option value="debug">Debug / Fix</option>
+              <option value="analyze">วิเคราะห์ / Analyze</option>
+              <option value="summarize">สรุป / Summarize</option>
+              <option value="plan">วางแผน / Plan</option>
+              <option value="agent">AI Agent / Autonomous Task</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid two">
+          <div class="field">
+            <label for="outputLanguage">ภาษา Prompt / Prompt Language</label>
+            <select id="outputLanguage">
+              <option value="th">ไทย</option>
+              <option value="en">English</option>
+              <option value="both">ไทย + English</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="aiTarget">AI ที่จะใช้ / Target AI</label>
+            <select id="aiTarget">
+              <option value="general">General AI</option>
+              <option value="chatgpt">ChatGPT</option>
+              <option value="claude">Claude</option>
+              <option value="gemini">Gemini</option>
+              <option value="copilot">Copilot</option>
+              <option value="image">Image Generator</option>
+              <option value="code">Coding AI</option>
+            </select>
+          </div>
+        </div>
+
+
+        <details class="agent-box" id="agentDetails">
+          <summary>
+            <span>Agent Prompt Mode</span>
+            <small>กำหนดให้ AI ทำงานเป็น Agent แบบมีเป้าหมาย เครื่องมือ ขั้นตอน และเงื่อนไขหยุด</small>
+          </summary>
+
+          <div class="grid two">
+            <div class="field">
+              <label for="agentMode">ระดับ Agent / Agent Level</label>
+              <select id="agentMode">
+                <option value="off">ปิด / Off</option>
+                <option value="assistant">Assistant Agent</option>
+                <option value="planner">Planner Agent</option>
+                <option value="executor">Executor Agent</option>
+                <option value="autonomous">Autonomous Agent</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="agentLoopLimit">รอบการทำงานสูงสุด / Max Iterations</label>
+              <input id="agentLoopLimit" placeholder="เช่น 3, 5, 10 หรือ จนกว่างานจะเสร็จ" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="agentTools">เครื่องมือที่ Agent ใช้ได้ / Allowed Tools</label>
+            <textarea id="agentTools" placeholder="เช่น browser, code editor, terminal, file search, calendar, email หรือระบุว่าไม่มีเครื่องมือ"></textarea>
+          </div>
+
+          <div class="field">
+            <label for="agentMemory">Memory / สิ่งที่ Agent ต้องจำ</label>
+            <textarea id="agentMemory" placeholder="เช่น preference ของผู้ใช้, ข้อจำกัดโปรเจกต์, ข้อมูลที่ต้องใช้ซ้ำ"></textarea>
+          </div>
+
+          <div class="field">
+            <label for="agentWorkflow">Workflow / ขั้นตอนการทำงาน</label>
+            <textarea id="agentWorkflow" placeholder="เช่น Plan → Execute → Verify → Fix → Summarize"></textarea>
+          </div>
+
+          <div class="field">
+            <label for="agentStopRules">เงื่อนไขหยุด / Stop Rules</label>
+            <textarea id="agentStopRules" placeholder="เช่น หยุดเมื่อทำงานครบ, หยุดเมื่อเจอข้อจำกัด, ห้ามทำงานที่เสี่ยงโดยไม่แจ้งผู้ใช้"></textarea>
+          </div>
+        </details>
+
+        <div class="field">
+          <label for="goal">เป้าหมายหลัก / Main Goal</label>
+          <textarea id="goal" placeholder="ต้องการให้ AI ทำอะไรให้สำเร็จ เช่น สร้างเว็บ Dashboard เช็คสถานะอินเทอร์เน็ต"></textarea>
+        </div>
+
+        <div class="field">
+          <label for="context">บริบท / Context</label>
+          <textarea id="context" placeholder="ข้อมูลพื้นหลัง ข้อจำกัด สภาพแวดล้อม หรือเหตุผลของงาน"></textarea>
+        </div>
+
+        <div class="grid two">
+          <div class="field">
+            <label for="audience">กลุ่มผู้ใช้ / Audience</label>
+            <input id="audience" placeholder="เช่น พนักงานทั่วไป, Dev มือใหม่, ลูกค้าโรงแรม" />
+          </div>
+
+          <div class="field">
+            <label for="tone">โทนคำตอบ / Tone</label>
+            <select id="tone">
+              <option value="direct">สั้น ชัดเจน ใช้งานได้ทันที</option>
+              <option value="beginner">ละเอียด เหมาะกับมือใหม่</option>
+              <option value="professional">มืออาชีพ กระชับ เป็นระบบ</option>
+              <option value="mvp">Vibe Coding เน้น MVP รันได้จริง</option>
+              <option value="creative">สร้างสรรค์ มีรายละเอียด</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="requirements">ข้อกำหนดสำคัญ / Requirements</label>
+          <textarea id="requirements" placeholder="เช่น ใช้ HTML/CSS/JS, รองรับมือถือ, ไม่ใช้ Framework, มีวิธีรัน"></textarea>
+        </div>
+
+        <div class="field">
+          <label for="constraints">ข้อจำกัด / Constraints</label>
+          <textarea id="constraints" placeholder="เช่น เครื่องสเปกต่ำ, ต้องรัน Offline, ต้องใช้ไฟล์เดียว, ห้าม Login"></textarea>
+        </div>
+
+        <div class="field">
+          <label for="avoid">ข้อห้าม / Avoid</label>
+          <textarea id="avoid" placeholder="เช่น ห้าม over-engineer, ห้ามถามกลับบ่อย, ห้ามใช้ React"></textarea>
+        </div>
+
+        <div class="grid two">
+          <div class="field">
+            <label for="answerFormat">รูปแบบคำตอบ / Answer Format</label>
+            <select id="answerFormat">
+              <option value="code_full">โค้ดเต็ม + วิธีรัน + โครงสร้างไฟล์</option>
+              <option value="single_prompt">Prompt เดียวพร้อมใช้</option>
+              <option value="step">Step-by-step</option>
+              <option value="table">ตารางเปรียบเทียบ</option>
+              <option value="summary">สรุป + รายละเอียดที่จำเป็น</option>
+              <option value="spec">Spec / Requirement Document</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="detailLevel">ระดับรายละเอียด / Detail Level</label>
+            <select id="detailLevel">
+              <option value="balanced">พอดี</option>
+              <option value="short">สั้นมาก</option>
+              <option value="deep">ละเอียดมาก</option>
+              <option value="production">พร้อมใช้งานจริง</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="examples">ตัวอย่าง / Examples</label>
+          <textarea id="examples" placeholder="ตัวอย่าง Input / Output หรือ Style ที่อยากได้"></textarea>
+        </div>
+
+        <div class="field">
+          <label for="extra">ข้อมูลเพิ่มเติม / Extra</label>
+          <textarea id="extra" placeholder="เช่น ขนาดหน้าจอ, Style UI, สี, ข้อควรระวัง, เวอร์ชันที่ต้องการ"></textarea>
+        </div>
+
+        <div class="action-grid">
+          <button class="btn primary" id="btnGenerate">Generate</button>
+          <button class="btn good" id="btnCopy">Copy</button>
+          <button class="btn warning" id="btnImprove">Improve</button>
+          <button class="btn danger" id="btnClear">Clear</button>
+        </div>
+      </section>
+
+      <section class="panel output-panel glass-panel">
+        <div class="panel-head sticky-head">
+          <div>
+            <h2>Generated Prompt</h2>
+            <p id="counter">0 ตัวอักษร</p>
+          </div>
+          <div class="mini-actions">
+            <button class="btn ghost" id="btnShareUrl">Share URL</button>
+            <button class="btn ghost" id="btnDownloadMd">MD</button>
+            <button class="btn ghost" id="btnDownloadTxt">TXT</button>
+            <button class="btn ghost" id="btnCopy2">Copy</button>
+          </div>
+        </div>
+
+        <div class="quality-box">
+          <div class="quality-meter">
+            <div class="quality-fill" id="qualityFill"></div>
+          </div>
+          <ul id="qualityTips"></ul>
+        </div>
+
+        <textarea id="output" class="output" placeholder="Prompt จะแสดงที่นี่"></textarea>
+      </section>
+
+      <aside class="panel template-panel glass-panel">
+        <div class="panel-head">
+          <div>
+            <h2>Template Manager</h2>
+            <p>บันทึก Prompt หลายชุด แยกหมวด และเรียกใช้ได้ทันที</p>
+          </div>
+        </div>
+
+
+        <div class="library-box">
+          <div class="library-head">
+            <div>
+              <h3>Built-in Prompt Library</h3>
+              <p>Template สำเร็จรูป กด Use แล้วเติมฟอร์มให้ทันที</p>
+            </div>
+            <button class="btn ghost" id="btnShowFavorites">Favorites</button>
+          </div>
+
+          <div class="grid two">
+            <div class="field">
+              <label for="libraryCategory">หมวด Library</label>
+              <select id="libraryCategory">
+                <option value="all">All Categories</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="librarySearch">ค้นหา Library</label>
+              <input id="librarySearch" placeholder="เช่น mvp, agent, game, hotel" />
+            </div>
+          </div>
+
+          <div class="library-list" id="libraryList"></div>
+        </div>
+
+        <div class="field">
+          <label for="templateName">ชื่อ Template</label>
+          <input id="templateName" placeholder="เช่น Hotel IT Dashboard Prompt" />
+        </div>
+
+        <div class="grid two">
+          <div class="field">
+            <label for="templateCategory">หมวด</label>
+            <input id="templateCategory" placeholder="Coding, Image, Hotel IT" />
+          </div>
+
+          <div class="field">
+            <label for="templateSearch">ค้นหา</label>
+            <input id="templateSearch" placeholder="ค้นหา Template" />
+          </div>
+        </div>
+
+        <div class="action-grid three">
+          <button class="btn good" id="btnSaveTemplate">Save Template</button>
+          <button class="btn ghost" id="btnUpdateTemplate">Update</button>
+          <button class="btn danger" id="btnDeleteSelected">Delete</button>
+        </div>
+
+        <div class="template-list" id="templateList"></div>
+
+        <div class="help-card">
+          <h3>Prompt ที่ดีควรมี</h3>
+          <ul>
+            <li>บทบาท AI ชัดเจน</li>
+            <li>เป้าหมายหลักเจาะจง</li>
+            <li>บริบทและข้อจำกัด</li>
+            <li>รูปแบบคำตอบที่ต้องการ</li>
+            <li>ข้อห้ามหรือสิ่งที่ไม่ต้องการ</li>
+          </ul>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
